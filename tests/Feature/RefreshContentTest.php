@@ -82,6 +82,28 @@ class RefreshContentTest extends TestCase
         $this->assertStringContainsString('Docker', $profile->fresh()->bio['fr']);
     }
 
+    public function test_new_blog_posts_are_added_without_touching_existing_ones(): void
+    {
+        // État « avant » : les 3 articles d'origine seulement, avec leurs lectures.
+        $first = Post::orderBy('id')->first();
+        $first->forceFill(['views' => 42])->saveQuietly();
+        Post::where('date', '2026-11-25')->get()->each->forceDelete();
+        $this->assertSame(3, Post::count());
+
+        (require database_path('migrations/2026_11_25_000500_add_blog_posts.php'))->up();
+        (require database_path('migrations/2026_11_25_000500_add_blog_posts.php'))->up(); // relancée : aucun doublon
+
+        $this->assertSame(23, Post::count());
+        $this->assertSame(20, Post::published()->where('date', '2026-11-25')->count());
+        $this->assertSame(42, $first->fresh()->views, 'les articles existants gardent leurs lectures');
+        $this->assertSame(0, Post::whereNotNull('newsletter_sent_at')->where('date', '2026-11-25')->count(), 'aucun envoi automatique');
+        $this->assertSame(23, Post::whereNotNull('slug_en')->count(), 'chaque article a son adresse anglaise');
+
+        $pest = Post::firstWhere('slug', 'tester-une-application-laravel-avec-pest-par-ou-commencer');
+        $this->get('/fr/blog/'.$pest->slug)->assertOk()->assertSee('Pest');
+        $this->get('/en/blog/'.$pest->slug_en)->assertOk();
+    }
+
     public function test_the_public_site_shows_status_freelance_badge_and_project_share_image(): void
     {
         $data = $this->getJson('/api/site')->json();
