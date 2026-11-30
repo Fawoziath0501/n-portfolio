@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Activity;
 use App\Models\Media;
+use App\Support\ImageFit;
 use App\Support\Portfolio;
 use App\Support\Thumbs;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class MediaController extends Controller
 {
@@ -19,11 +21,29 @@ class MediaController extends Controller
             'files.*' => 'file|mimes:jpg,jpeg,png,webp,gif,pdf|max:8192',
         ]);
 
+        // Images géantes (photos de 8000 × 6000 px…) réduites à ImageFit::MAX px avant tout traitement ;
+        // celles qu'on ne peut pas réduire sans risque sont refusées avec un message, pas une erreur serveur.
+        $disk = Storage::disk('public');
         $created = [];
         foreach ($request->file('files') as $file) {
             $isDoc = strtolower($file->getClientOriginalExtension()) === 'pdf';
             $path = $file->store('media', 'public');
-            [$w, $h] = $isDoc ? [0, 0] : (@getimagesize($file->getRealPath()) ?: [0, 0]);
+            [$w, $h] = [0, 0];
+            if (! $isDoc) {
+                $size = ImageFit::fit($disk->path($path));
+                if ($size === null) {
+                    [$ow, $oh] = @getimagesize($disk->path($path)) ?: [0, 0];
+                    $disk->delete($path);
+                    if ($created) {
+                        Activity::log(count($created).' fichier(s) importé(s)');
+                    }
+
+                    throw ValidationException::withMessages(['files' => '« '.$file->getClientOriginalName().' » est trop grande ('.$ow.' × '.$oh.' px) : '
+                        .'réduisez-la à '.ImageFit::MAX.' px de côté au maximum, puis importez-la de nouveau.'
+                        .($created ? ' Les fichiers précédents ont bien été importés.' : '')]);
+                }
+                [$w, $h] = $size;
+            }
             $media = Media::create([
                 'name' => $file->getClientOriginalName(),
                 'path' => $path,
@@ -32,7 +52,7 @@ class MediaController extends Controller
                 'kind' => $isDoc ? 'doc' : 'image',
                 'width' => $w,
                 'height' => $h,
-                'size' => $file->getSize(),
+                'size' => $disk->size($path),
             ]);
             Thumbs::make($media); // versions allégées pour le site (WebP 480 et 960 px)
             $created[] = $media->toFront();

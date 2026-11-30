@@ -19,6 +19,11 @@ class Thumbs
         if ($media->kind !== 'image' || ! $media->path || ! $disk->exists($media->path) || ! function_exists('imagewebp')) {
             return;
         }
+        // Image géante : la décompresser épuiserait la mémoire (voir ImageFit). L'original est alors servi tel quel.
+        [$ow, $oh] = @getimagesize($disk->path($media->path)) ?: [0, 0];
+        if (! ImageFit::safe($ow, $oh)) {
+            return;
+        }
         $src = @imagecreatefromstring($disk->get($media->path));
         if (! $src) {
             return;
