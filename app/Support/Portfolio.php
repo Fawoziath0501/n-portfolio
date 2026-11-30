@@ -96,6 +96,50 @@ class Portfolio
         return $data;
     }
 
+    /**
+     * Champs longs chargés à la demande par le site public (collection => champs) : texte des articles,
+     * récit des études de cas, texte des pages légales. Les listes et les cartes n'en ont pas besoin.
+     */
+    public const DETAILS = [
+        'posts' => ['body'],
+        'projects' => ['context', 'problem', 'contribution', 'solution', 'results'],
+        'legalPages' => ['body'],
+    ];
+
+    /**
+     * Données publiques allégées pour une page : les champs de DETAILS sont retirés, sauf pour l'élément
+     * affiché ($current = [collection, id]). Un élément allégé porte « lazy » : le site charge son contenu
+     * (details()) quand on l'ouvre.
+     */
+    public static function slim(array $data, ?array $current = null): array
+    {
+        foreach (self::DETAILS as $key => $fields) {
+            foreach ($data[$key] ?? [] as $i => $item) {
+                if ($current && $current[0] === $key && $current[1] === $item['id']) {
+                    continue;
+                }
+                $data[$key][$i] = array_diff_key($item, array_flip($fields)) + ['lazy' => true];
+            }
+        }
+
+        return $data;
+    }
+
+    /** Contenu long d'un élément publié (voir DETAILS) ; null s'il n'existe pas, n'est pas publié ou si le site est en maintenance. */
+    public static function details(string $key, int $id): ?array
+    {
+        if (! isset(self::DETAILS[$key]) || (self::maintenance() && ! auth()->check())) {
+            return null;
+        }
+        $model = self::COLLECTIONS[$key]::query()->published()->find($id);
+        if (! $model) {
+            return null;
+        }
+        $item = method_exists($model, 'toPublic') ? $model->toPublic() : $model->toFront();
+
+        return array_intersect_key($item, array_flip(self::DETAILS[$key]));
+    }
+
     public static function admin(): array
     {
         $data = [];

@@ -375,6 +375,19 @@ export function trackClicks(e) {
     if (k) track('click', { k });
 }
 
+/**
+ * Contenu long d'un article, d'une étude de cas ou d'une page légale : la page n'envoie que celui de l'élément
+ * affiché (les autres portent « lazy »). Chargé une fois, puis gardé ; en cas d'échec, la page s'affiche sans
+ * (l'extrait reste visible) et un nouvel essai aura lieu à la prochaine ouverture.
+ */
+export async function loadDetails(key, item) {
+    if (!item || !item.lazy) return;
+    try {
+        const { data } = await api.get('/site/' + key + '/' + item.id);
+        Object.assign(item, data, { lazy: false });
+    } catch (e) { /* hors ligne ou élément retiré entre-temps */ }
+}
+
 /** Compte une lecture d'article (une seule fois par visite et par article). */
 export function countPostView(slug) {
     const key = 'fz.read.' + slug;

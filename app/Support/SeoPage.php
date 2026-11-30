@@ -40,6 +40,9 @@ class SeoPage
     /** Image propre à la page (couverture d'article), prioritaire pour les aperçus de partage. */
     public ?string $image = null;
 
+    /** Élément affiché par la page (collection et identifiant), dont le contenu complet est envoyé au navigateur. */
+    public ?array $current = null;
+
     private array $d;
 
     public function __construct(private array $segments, public string $lang, array $public, public string $base)
@@ -132,6 +135,7 @@ class SeoPage
     private function project(array $p): void
     {
         $this->found = true;
+        $this->current = ['projects', $p['id']];
         $this->type = 'project';
         $this->alternates = ['fr' => '/fr/projets/'.$p['slug'], 'en' => '/en/work/'.$p['slug']];
         $this->content['h1'] = $this->tx($p['title']);
@@ -156,6 +160,7 @@ class SeoPage
     private function post(array $p): void
     {
         $this->found = true;
+        $this->current = ['posts', $p['id']];
         $this->type = 'post';
         // Couverture choisie, sinon image de partage générée aux couleurs du site.
         $this->image = $this->absolute($p['cover'] ?? '') ?: $this->base.'/blog/'.$p['slug'].'/couverture-'.$this->lang.'.png';
@@ -179,6 +184,7 @@ class SeoPage
     private function legal(array $p): void
     {
         $this->found = true;
+        $this->current = ['legalPages', $p['id']];
         $this->type = 'legal';
         $this->alternates = ['fr' => '/fr/'.$p['slugFr'], 'en' => '/en/'.$p['slugEn']];
         $this->content['h1'] = $this->tx($p['title']);

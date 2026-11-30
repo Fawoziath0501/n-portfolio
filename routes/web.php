@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\Route;
 */
 Route::prefix('api')->group(function () {
     Route::get('site', [SiteController::class, 'data']);
+    Route::get('site/{collection}/{id}', [SiteController::class, 'details'])->whereIn('collection', ['posts', 'projects', 'legalPages'])->whereNumber('id');
     Route::post('messages', [InteractionController::class, 'message'])->middleware('throttle:6,1,messages');
     Route::post('subscribers', [InteractionController::class, 'subscribe'])->middleware('throttle:6,1,subscribers');
     Route::post('track', [InteractionController::class, 'track'])->middleware('throttle:120,1,track');

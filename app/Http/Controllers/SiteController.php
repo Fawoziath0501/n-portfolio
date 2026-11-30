@@ -35,7 +35,8 @@ class SiteController extends Controller
             'title' => $maintenance ? Portfolio::tx($seo['siteTitle'] ?? '', $lang) : $page->title,
             'description' => $maintenance ? Portfolio::tx($seo['metaDescription'] ?? '', $lang) : $page->description,
             'seo' => $seo,
-            'data' => $data,
+            // Seul l'élément affiché (article, projet, page légale) arrive avec son contenu complet ; les autres sont chargés à la demande.
+            'data' => Portfolio::slim($data, $page->current),
             'maintenance' => $maintenance,
             'notFound' => $status === 404,
         ], $status, $maintenance ? ['Retry-After' => 3600] : []);
@@ -44,6 +45,15 @@ class SiteController extends Controller
     public function data()
     {
         return response()->json(Portfolio::public());
+    }
+
+    /** Contenu long d'un article, d'une étude de cas ou d'une page légale, chargé quand on l'ouvre sur le site. */
+    public function details(string $collection, int $id)
+    {
+        $details = Portfolio::details($collection, $id);
+        abort_if($details === null, 404);
+
+        return response()->json($details);
     }
 
     /** Plan du site : pages et études de cas publiées, en français et en anglais (hreflang). */
