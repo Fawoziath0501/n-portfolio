@@ -287,7 +287,8 @@ button { font: inherit; }
 .sk img { width: 28px; height: 28px; flex: none; object-fit: contain; }
 .sk-ico { width: 28px; height: 28px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 6px; background: var(--ac-s); color: var(--ac); font-size: 19px; }
 /* Mots longs (« Authentification », « synchronisation ») : coupés avec un trait d'union plutôt que de sortir de la carte. */
-.sk-name { font-size: 15px; font-weight: 600; line-height: 1.25; overflow-wrap: break-word; hyphens: auto; }
+.sk-name { font-size: 15px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; word-break: break-word; -webkit-hyphens: auto; hyphens: auto; }
+.sk > .col { min-width: 0; flex: 1 1 auto; }
 @media (max-width: 480px) { .sk { gap: 10px; padding: 10px 12px; } .sk-name { font-size: 14px; } .sk img, .sk-ico { width: 24px; height: 24px; } .sk-ico { font-size: 17px; } }
 .sk-note { font-size: 12px; color: var(--mu); }
 
