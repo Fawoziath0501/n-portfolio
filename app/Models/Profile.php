@@ -14,7 +14,7 @@ class Profile extends Model
 
     protected function frontHidden(): array
     {
-        return ['created_at', 'updated_at', 'photo_id', 'cv_id', 'cta_primary', 'cta_secondary'];
+        return ['created_at', 'updated_at', 'photo_id', 'cv_id', 'cv_en_id', 'cta_primary', 'cta_secondary'];
     }
 
     /** Champs saisis avec l'éditeur de texte enrichi (HTML nettoyé). */
@@ -34,7 +34,7 @@ class Profile extends Model
 
     public static function current(): self
     {
-        return static::with(['photo', 'cv', 'languages', 'values.keywords', 'socials'])->firstOrFail();
+        return static::with(['photo', 'cv', 'cvEn', 'languages', 'values.keywords', 'socials'])->firstOrFail();
     }
 
     public function photo(): BelongsTo
@@ -45,6 +45,12 @@ class Profile extends Model
     public function cv(): BelongsTo
     {
         return $this->belongsTo(Media::class, 'cv_id');
+    }
+
+    /** CV en anglais, proposé sur les pages en anglais (à défaut, le CV principal). */
+    public function cvEn(): BelongsTo
+    {
+        return $this->belongsTo(Media::class, 'cv_en_id');
     }
 
     public function languages(): HasMany
@@ -68,6 +74,7 @@ class Profile extends Model
             'since' => (string) ($this->since ?? ''),
             'photo' => $this->photo?->url ?? '',
             'cv' => $this->cv?->url ?? '',
+            'cvEn' => $this->cvEn?->url ?? '',
             'languages' => $this->languages->map->toFront()->all(),
             'values' => $this->values->map->toFront()->all(),
             'socials' => $this->socials->map->toFront()->all(),
@@ -87,6 +94,9 @@ class Profile extends Model
         }
         if (array_key_exists('cv', $data)) {
             $this->cv()->associate(Media::fromUrl($data['cv']) ?? $this->trashedMedia('cv_id'));
+        }
+        if (array_key_exists('cvEn', $data)) {
+            $this->cvEn()->associate(Media::fromUrl($data['cvEn']) ?? $this->trashedMedia('cv_en_id'));
         }
         $this->save();
 

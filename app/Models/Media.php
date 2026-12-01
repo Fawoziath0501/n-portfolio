@@ -63,7 +63,7 @@ class Media extends Model
     public function isUsed(): bool
     {
         return $this->projects()->exists()
-            || Profile::where('photo_id', $this->id)->orWhere('cv_id', $this->id)->exists();
+            || Profile::where('photo_id', $this->id)->orWhere('cv_id', $this->id)->orWhere('cv_en_id', $this->id)->exists();
     }
 
     public function trashLabel(): string

@@ -99,7 +99,7 @@ export const vm = computed(() => {
     const wa = (pr.socials || []).find((x) => x.label === 'WhatsApp' && x.visible && x.url);
     const p = {
         lastUp: (pr.lastName || '').toUpperCase(), first: pr.firstName, middle: pr.middleName || '', title: t(pr.title), stack: t(pr.stack), tagline: t(pr.tagline), location: t(pr.location),
-        email: pr.email, mailto: 'mailto:' + pr.email, phone: pr.phone, photo: pr.photo, cv: pr.cv,
+        email: pr.email, mailto: 'mailto:' + pr.email, phone: pr.phone, photo: pr.photo, cv: (!fr && pr.cvEn) || pr.cv,
         photoAlt: fill(L.photoAlt, { fullName: [pr.firstName, pr.middleName, pr.lastName].filter(Boolean).join(' ') }),
         photoPlaceholder: fill(L.photoPlaceholder, { name: pr.firstName }),
     };
@@ -370,8 +370,8 @@ export function track(t, extra = {}) {
 export function trackClicks(e) {
     const a = e.target.closest && e.target.closest('a[href]');
     if (!a) return;
-    const h = a.getAttribute('href') || '', cv = state.data && state.data.profile.cv;
-    const k = /wa\.me|whatsapp/i.test(h) ? 'whatsapp' : h.startsWith('mailto:') ? 'email' : /linkedin\.com/i.test(h) ? 'linkedin' : cv && h === cv ? 'cv' : null;
+    const h = a.getAttribute('href') || '', pr = state.data && state.data.profile, cvs = pr ? [pr.cv, pr.cvEn].filter(Boolean) : [];
+    const k = /wa\.me|whatsapp/i.test(h) ? 'whatsapp' : h.startsWith('mailto:') ? 'email' : /linkedin\.com/i.test(h) ? 'linkedin' : cvs.includes(h) ? 'cv' : null;
     if (k) track('click', { k });
 }
 

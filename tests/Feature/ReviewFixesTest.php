@@ -85,6 +85,22 @@ class ReviewFixesTest extends TestCase
         $this->assertSame($count + 1, Media::count());
     }
 
+    public function test_english_cv_is_stored_and_protected_like_the_main_one(): void
+    {
+        $fr = Media::fromUrl('/storage/media/cv-fr.pdf');
+        $en = Media::fromUrl('/storage/media/cv-en.pdf');
+        $profile = Profile::query()->first();
+        $profile->saveFromFront(['cv' => $fr->url, 'cvEn' => $en->url]);
+
+        $front = Profile::current()->toFront();
+        $this->assertSame([$fr->url, $en->url], [$front['cv'], $front['cvEn']]);
+        $this->assertTrue($en->isUsed(), 'le CV anglais ne doit pas être supprimé de la médiathèque tant qu’il est utilisé');
+
+        $profile->saveFromFront(['cvEn' => '']);
+        $this->assertSame('', Profile::current()->toFront()['cvEn']);
+        $this->assertSame($fr->url, Profile::current()->toFront()['cv']);
+    }
+
     public function test_svg_upload_is_refused(): void
     {
         Storage::fake('public');
