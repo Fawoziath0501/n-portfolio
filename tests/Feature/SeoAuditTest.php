@@ -57,6 +57,11 @@ class SeoAuditTest extends TestCase
 
         $html = $this->get('/fr/projets/presentia')->getContent();
         $this->assertStringContainsString('"@type":"CreativeWork"', $html);
+
+        // Sans photo ni image SEO : l'image par défaut du site sert d'aperçu de partage.
+        \App\Models\Profile::query()->first()->saveFromFront(['photo' => '']);
+        $this->get('/fr')->assertSee('<meta property="og:image" content="http://localhost/images/og-default.jpg">', false);
+        $this->assertFileExists(public_path('images/og-default.jpg'));
     }
 
     public function test_search_engine_verification_tags(): void

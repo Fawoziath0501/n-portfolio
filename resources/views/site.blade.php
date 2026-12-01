@@ -1,6 +1,7 @@
 @php
     $canonical = $page->base;
-    $ogImage = $page->image ?: (($seo['ogImage'] ?? '') ?: ($data['profile']['photo'] ?? ''));
+    // Image de la page, sinon celle des réglages SEO, sinon le portrait, sinon l'image par défaut aux couleurs du site.
+    $ogImage = $page->image ?: (($seo['ogImage'] ?? '') ?: (($data['profile']['photo'] ?? '') ?: '/images/og-default.jpg'));
     if ($ogImage && ! str_starts_with($ogImage, 'http')) {
         $ogImage = $canonical.'/'.ltrim($ogImage, '/');
     }
