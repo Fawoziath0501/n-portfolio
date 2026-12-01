@@ -65,4 +65,29 @@ class AdminAccountTest extends TestCase
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
         $this->get('/admin')->assertHeader('X-Frame-Options', 'SAMEORIGIN')->assertSee('noindex', false);
     }
+
+    public function test_content_security_policy_covers_every_inline_script(): void
+    {
+        foreach (['/fr', '/en', '/admin'] as $url) {
+            $response = $this->get($url);
+            $csp = (string) $response->headers->get('Content-Security-Policy');
+            $this->assertMatchesRegularExpression("/script-src 'self' 'nonce-([^']+)'/", $csp, $url);
+            preg_match("/'nonce-([^']+)'/", $csp, $m);
+            $this->assertStringContainsString("object-src 'none'", $csp);
+
+            // Chaque script exécuté de la page porte le nonce de la réponse, sinon le navigateur le bloque
+            // (le bloc de données JSON-LD n'est pas exécuté : il n'en a pas besoin).
+            preg_match_all('#<script\b(?![^>]*application/ld\+json)[^>]*>#i', $response->getContent(), $tags);
+            $this->assertNotEmpty($tags[0], $url);
+            foreach ($tags[0] as $tag) {
+                $this->assertStringContainsString('nonce="'.$m[1].'"', $tag, "$url : $tag");
+            }
+        }
+
+        // L'administration autorise tous les services anti-robot (on peut en essayer un avant de l'enregistrer).
+        $admin = (string) $this->get('/admin')->headers->get('Content-Security-Policy');
+        foreach (['https://challenges.cloudflare.com', 'https://www.google.com/recaptcha/', 'https://*.hcaptcha.com'] as $domain) {
+            $this->assertStringContainsString($domain, $admin);
+        }
+    }
 }

@@ -37,7 +37,7 @@
 </style>
 @if($captcha && empty($thanks))
   @php($src = ['turnstile' => 'https://challenges.cloudflare.com/turnstile/v0/api.js', 'recaptcha' => 'https://www.google.com/recaptcha/api.js?hl='.$lang, 'hcaptcha' => 'https://js.hcaptcha.com/1/api.js?hl='.$lang][$captcha['provider']] ?? null)
-  @if($src)<script src="{{ $src }}" async defer></script>@endif
+  @if($src)<script nonce="{{ \App\Support\Csp::nonce() }}" src="{{ $src }}" async defer></script>@endif
 @endif
 </head>
 <body>
@@ -99,7 +99,7 @@
         <p class="note">{{ $en ? 'Your testimonial will be read before being published.' : 'Votre témoignage sera relu avant d’être publié.' }}</p>
       </form>
       @if($captcha)
-      <script>
+      <script nonce="{{ \App\Support\Csp::nonce() }}">
         document.getElementById('tform').addEventListener('submit', function () {
           var t = document.querySelector('[name="cf-turnstile-response"],[name="g-recaptcha-response"],[name="h-captcha-response"]');
           this.querySelector('[name="captcha"]').value = t ? t.value : '';

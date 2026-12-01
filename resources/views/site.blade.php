@@ -11,7 +11,7 @@
 <html lang="{{ $lang }}">
 <head>
     {{-- Version simplifiée (pour Google et sans JavaScript) masquée jusqu’au démarrage de l’application ; réaffichée si le script ne se charge pas. --}}
-    <script>document.documentElement.classList.add('js');setTimeout(function(){if(document.querySelector('#app > .pre'))document.documentElement.classList.remove('js')},6000)</script>
+    <script nonce="{{ \App\Support\Csp::nonce() }}">document.documentElement.classList.add('js');setTimeout(function(){if(document.querySelector('#app > .pre'))document.documentElement.classList.remove('js')},6000)</script>
     <style>.js #app > .pre { visibility: hidden; }</style>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -70,6 +70,6 @@
 <body>
     {{-- Contenu lisible sans JavaScript (moteurs de recherche, aperçus) ; remplacé par l'application Vue au chargement. --}}
     <div id="app">@unless($maintenance)@include('partials.prerender')@endunless</div>
-    <script>window.__SITE__ = {!! json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!};</script>
+    <script nonce="{{ \App\Support\Csp::nonce() }}">window.__SITE__ = {!! json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!};</script>
 </body>
 </html>
