@@ -198,7 +198,7 @@ button { font: inherit; }
 .glance-row:hover { background: #F6F8FD; }
 .glance-row dt { display: flex; align-items: baseline; gap: 10px; font-size: 14px; color: var(--mu); }
 .glance-row dt span { font-family: var(--f-mono); font-size: 11px; color: var(--ac); }
-.glance-row dd { margin: 0; font-size: 15px; font-weight: 600; text-align: right; color: var(--ink); }
+.glance-row dd { margin: 0; min-width: 0; font-size: 15px; font-weight: 600; text-align: right; color: var(--ink); overflow-wrap: anywhere; }
 .jumps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .jumps-label { font-family: var(--f-mono); font-size: 12px; color: var(--mu); margin-right: 6px; }
 .jump { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border: 1px solid var(--ln); border-radius: 8px; background: #FFFFFF; color: var(--ink); font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; transition: border-color 150ms, color 150ms, transform 150ms; }
@@ -286,7 +286,9 @@ button { font: inherit; }
 .sk:hover { transform: translateY(-3px); border-color: var(--ac); box-shadow: 0 10px 24px rgba(36, 72, 200, .12); }
 .sk img { width: 28px; height: 28px; flex: none; object-fit: contain; }
 .sk-ico { width: 28px; height: 28px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 6px; background: var(--ac-s); color: var(--ac); font-size: 19px; }
-.sk-name { font-size: 15px; font-weight: 600; line-height: 1.25; }
+/* Mots longs (« Authentification », « synchronisation ») : coupés avec un trait d'union plutôt que de sortir de la carte. */
+.sk-name { font-size: 15px; font-weight: 600; line-height: 1.25; overflow-wrap: break-word; hyphens: auto; }
+@media (max-width: 480px) { .sk { gap: 10px; padding: 10px 12px; } .sk-name { font-size: 14px; } .sk img, .sk-ico { width: 24px; height: 24px; } .sk-ico { font-size: 17px; } }
 .sk-note { font-size: 12px; color: var(--mu); }
 
 /* ---------- Services ---------- */
@@ -622,6 +624,7 @@ button { font: inherit; }
 }
 @media (max-width: 380px) {
   .hero-actions .btn:not(.hero-cv) .ms { display: none; }
+  .hero-actions .btn:not(.hero-cv) { padding: 0 8px; font-size: 14px; }
 }
 
 /* Version simplifiée du contenu : invisible tant que l'application démarre (elle reste lue par Google) */
