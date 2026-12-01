@@ -49,8 +49,7 @@ class DatabaseSeeder extends Seeder
             return;
         }
 
-        // Photo et CV livrés avec le projet (database/seeders/assets), ajoutés à la médiathèque.
-        $data['profile']['photo'] = SeedAssets::file('portrait-fawoziath-salou-2026-12.jpg', 'image');
+        // CV livrés avec le projet (database/seeders/assets), ajoutés à la médiathèque. Pas de photo pour l'instant (illustration seule).
         $data['profile']['cv'] = SeedAssets::file('CV-Fawoziath-SALOU-FR.pdf', 'doc');
         $data['profile']['cvEn'] = SeedAssets::file('CV-Fawoziath-SALOU-EN.pdf', 'doc');
         (Profile::query()->first() ?? new Profile)->saveFromFront($data['profile']);
